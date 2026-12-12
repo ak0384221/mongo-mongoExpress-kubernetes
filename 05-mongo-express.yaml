@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: mongo-express
+  name: mongo-express
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo-express
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: mongo-express
+    spec:
+      containers:
+
+      - image: mongo-express:1.0.2
+        name: mongo-express
+        env:                                  
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-username
+        - name: DB_PASS
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-password
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: mongodb-configmap
+              key: database_url
+        - name: ME_CONFIG_MONGODB_URL
+          value: mongodb://$(DB_USER):$(DB_PASS)@$(DB_HOST):27017
+
+        ports:
+        - containerPort: 8001
+        resources: {}
+status: {}
